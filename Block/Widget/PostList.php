@@ -28,7 +28,7 @@ class PostList extends Template implements BlockInterface, IdentityInterface
      */
     public function getIdentities(): array
     {
-        return $this->postIdentities($this->getPosts());
+        return $this->postListIdentities($this->getPosts());
     }
 
     /**
