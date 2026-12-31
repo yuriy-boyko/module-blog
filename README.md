@@ -56,6 +56,17 @@ All settings live under **Stores → Configuration → Blog → Blog**.
 
 Switch on **Featured** in the post form, or edit the column in the post grid. Featured posts come first on the blog home and on their category pages, newest first, with a "Featured" label. Tag, author and search pages keep their order. GraphQL and REST expose the field as `is_featured`.
 
+## Translations
+
+To give each language its own post, write one post per store view and select the others under **Stores > Translations** in one of them. The link works in both directions. Then:
+
+- the pages of all of them get `hreflang` tags, with `x-default` for the default store view
+- Magento's language switcher opens the translation instead of the home page
+
+A post assigned to a store view comes before one assigned to all store views. Unpublished translations are left out until they are published. When store views share a locale, the `hreflang` tag points to the first one, starting with the default store view. REST exposes the field as `translation_ids`.
+
+To print the tags with another module, remove the block `mageos_blog.post.hreflang`.
+
 ## Previewing a post
 
 **Preview** in the post form opens the last saved version on the storefront, whatever its status. With several store views, the arrow next to the button lists them. **Save and Continue Edit** saves without leaving the form.

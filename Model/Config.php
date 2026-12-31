@@ -62,6 +62,8 @@ class Config
     public const XML_PATH_RELATED_POSTS_LIMIT = 'mageos_blog/related_posts/limit';
     public const XML_PATH_RELATED_POSTS_TITLE = 'mageos_blog/related_posts/title';
 
+    private const XML_PATH_LOCALE = 'general/locale/code';
+
     public function __construct(private readonly ScopeConfigInterface $scopeConfig)
     {
     }
@@ -69,6 +71,11 @@ class Config
     public function isEnabled(?int $storeId = null): bool
     {
         return $this->scopeConfig->isSetFlag(self::XML_PATH_ENABLED, ScopeInterface::SCOPE_STORE, $storeId);
+    }
+
+    public function getLocale(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_LOCALE, $storeId);
     }
 
     /**

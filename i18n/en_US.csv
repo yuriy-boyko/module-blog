@@ -315,3 +315,5 @@ Website,Website
 "Include Authors","Include Authors"
 "Include Blog Home","Include Blog Home"
 "Blog Home","Blog Home"
+"Translations","Translations"
+"The same post in other languages. The link works in both directions: hreflang tags are added, and the language switcher opens the translation.","The same post in other languages. The link works in both directions: hreflang tags are added, and the language switcher opens the translation."
