@@ -135,6 +135,16 @@ class Post extends AbstractExtensibleModel implements PostInterface, IdentityInt
         return $this->setData(self::PUBLISH_DATE, $date);
     }
 
+    public function getIsFeatured(): bool
+    {
+        return (bool) $this->getData(self::IS_FEATURED);
+    }
+
+    public function setIsFeatured(bool $flag): self
+    {
+        return $this->setData(self::IS_FEATURED, $flag);
+    }
+
     public function getReadingTime(): ?int
     {
         $value = $this->getData(self::READING_TIME);

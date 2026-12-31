@@ -93,6 +93,8 @@
 "Could not save the blog entity. Check the submitted data.","Could not save the blog entity. Check the submitted data."
 "Exactly one of ""id"" or ""slug"" must be specified.","Exactly one of ""id"" or ""slug"" must be specified."
 "Exactly one of ""id"" or ""url_key"" must be specified.","Exactly one of ""id"" or ""url_key"" must be specified."
+"Featured","Featured"
+"Featured posts come first on the blog home and category pages.","Featured posts come first on the blog home and category pages."
 "Invalid ID for the requested blog entity type.","Invalid ID for the requested blog entity type."
 "Invalid blog post status.","Invalid blog post status."
 "Open the last saved version in a new tab","Open the last saved version in a new tab"

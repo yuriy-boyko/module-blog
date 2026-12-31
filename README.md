@@ -51,6 +51,10 @@ All settings live under **Stores → Configuration → Blog → Blog**.
 | `mageos_blog/sitemap/{post,category,tag,author,index}/*` | Per-entity sitemap enable + `changefreq` + `priority`. |
 | `mageos_blog/rss/enabled`, `mageos_blog/rss/limit` | RSS feed at `/blog/rss`. |
 
+## Featured posts
+
+Switch on **Featured** in the post form, or edit the column in the post grid. Featured posts come first on the blog home and on their category pages, newest first, with a "Featured" label. Tag, author and search pages keep their order. GraphQL and REST expose the field as `is_featured`.
+
 ## Previewing a post
 
 **Preview** in the post form opens the last saved version on the storefront, whatever its status. With several store views, the arrow next to the button lists them. **Save and Continue Edit** saves without leaving the form.
