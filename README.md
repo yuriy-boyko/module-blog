@@ -44,7 +44,7 @@ All settings live under **Stores → Configuration → Blog → Blog**.
 | `mageos_blog/index/{title,intro,meta_title,meta_description}` | Heading, intro text and meta tags of the blog home, per store view. The title also names the blog in breadcrumbs and the RSS feed. |
 | `mageos_blog/post/posts_per_page` | Listing pagination size. |
 | `mageos_blog/post/default_robots` | Fallback `meta robots` value for posts that don't override it. |
-| `mageos_blog/seo/og_default_type` | Default `og:type`. Usually `article`. |
+| `mageos_blog/seo/og_default_type` | Default `og:type`, one of the [global types](https://ogp.me/#types). Usually `article`. |
 | `mageos_blog/seo/json_ld_enabled` | Emit `Article` JSON-LD on post detail pages. |
 | `mageos_blog/seo/twitter_site` | Twitter handle used for `twitter:site`. |
 | `mageos_blog/permalink/{route,search,category,tag,author}` | Blog route and the URL segments of the search, category, tag and author pages, per store view. See [Storefront URLs](#storefront-urls). |
