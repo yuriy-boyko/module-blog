@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace MageOS\Blog\Test\Unit\Model\Post;
 
+use Magento\Framework\Api\SearchCriteria;
+use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
+use MageOS\Blog\Api\Data\PostInterface;
+use MageOS\Blog\Api\Data\PostSearchResultsInterface;
+use MageOS\Blog\Api\PostRepositoryInterface;
 use MageOS\Blog\Model\Config;
-use MageOS\Blog\Model\Post;
 use MageOS\Blog\Model\Post\Link\StoreLinkManager;
 use MageOS\Blog\Model\Post\Link\TranslationLinkManager;
 use MageOS\Blog\Model\Post\Translations;
-use MageOS\Blog\Model\ResourceModel\Post\Collection;
-use MageOS\Blog\Model\ResourceModel\Post\CollectionFactory;
 use MageOS\Blog\Model\StoreVisibility;
 use MageOS\Blog\Model\Url\Permalink;
 use PHPUnit\Framework\Attributes\Test;
@@ -48,10 +50,13 @@ final class TranslationsTest extends TestCase
         $storeLinks = $this->createMock(StoreLinkManager::class);
         $storeLinks->method('getLinkedIdsForMany')->willReturn([7 => [0], 8 => [1]]);
 
-        $collection = $this->createMock(Collection::class);
-        $collection->method('getItems')->willReturn([$this->post(8), $this->post(7)]);
-        $collectionFactory = $this->createMock(CollectionFactory::class);
-        $collectionFactory->method('create')->willReturn($collection);
+        $results = $this->createMock(PostSearchResultsInterface::class);
+        $results->method('getItems')->willReturn([$this->post(8), $this->post(7)]);
+        $repository = $this->createMock(PostRepositoryInterface::class);
+        $repository->method('getList')->willReturn($results);
+        $criteriaBuilder = $this->createMock(SearchCriteriaBuilder::class);
+        $criteriaBuilder->method('addFilter')->willReturnSelf();
+        $criteriaBuilder->method('create')->willReturn($this->createMock(SearchCriteria::class));
 
         $storeManager = $this->createMock(StoreManagerInterface::class);
         $storeManager->method('getStores')->willReturn(
@@ -65,7 +70,8 @@ final class TranslationsTest extends TestCase
         return array_keys((new Translations(
             $links,
             $storeLinks,
-            $collectionFactory,
+            $repository,
+            $criteriaBuilder,
             $storeManager,
             new StoreVisibility(),
             $config,
@@ -73,9 +79,9 @@ final class TranslationsTest extends TestCase
         ))->getByStore(7));
     }
 
-    private function post(int $id): Post
+    private function post(int $id): PostInterface
     {
-        $post = $this->createMock(Post::class);
+        $post = $this->createMock(PostInterface::class);
         $post->method('getPostId')->willReturn($id);
 
         return $post;

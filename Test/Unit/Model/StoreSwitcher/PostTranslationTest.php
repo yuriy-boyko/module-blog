@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace MageOS\Blog\Test\Unit\Model\StoreSwitcher;
 
-use Magento\Framework\HTTP\PhpEnvironment\Request;
-use Magento\Framework\HTTP\PhpEnvironment\RequestFactory;
 use Magento\Store\Model\Store;
 use Magento\UrlRewrite\Model\UrlFinderInterface;
 use Magento\UrlRewrite\Service\V1\Data\UrlRewrite;
@@ -18,11 +16,11 @@ use PHPUnit\Framework\TestCase;
 
 final class PostTranslationTest extends TestCase
 {
-    private const URL = 'https://shop.test/current';
+    private const URL = 'https://shop.test/blog/hello';
 
     #[Test]
     #[DataProvider('paths')]
-    public function the_store_code_is_not_part_of_the_searched_path(bool $codeInUrl, string $path, string $searched): void
+    public function only_the_path_inside_the_shop_is_searched(string $baseUrl, string $url, string $searched): void
     {
         $finder = $this->createMock(UrlFinderInterface::class);
         $finder->expects(self::once())->method('findOneByData')->with([
@@ -31,18 +29,20 @@ final class PostTranslationTest extends TestCase
             UrlRewrite::ENTITY_TYPE => 'blog_post',
         ])->willReturn(null);
 
-        self::assertSame(self::URL, $this->switch($finder, [], $path, $codeInUrl));
+        self::assertSame($url, $this->switch($finder, [], $url, $baseUrl));
     }
 
     /**
-     * @return array<string, array{bool, string, string}>
+     * @return array<string, array{string, string, string}>
      */
     public static function paths(): array
     {
         return [
-            'plain' => [false, '/blog/hello', 'blog/hello'],
-            'with store code' => [true, '/ita/blog/hello', 'blog/hello'],
-            'same name as the code, codes off' => [false, '/ita/hello', 'ita/hello'],
+            'plain' => ['https://shop.test/', 'https://shop.test/blog/hello', 'blog/hello'],
+            'query' => ['https://shop.test/', 'https://shop.test/blog/hello?utm=1', 'blog/hello'],
+            'store code' => ['https://shop.test/ita/', 'https://shop.test/ita/blog/hello', 'blog/hello'],
+            'shop in a folder' => ['https://shop.test/shop/', 'https://shop.test/shop/blog/hello', 'blog/hello'],
+            'other folder' => ['https://shop.test/shop/', 'https://shop.test/blog/hello', 'blog/hello'],
         ];
     }
 
@@ -77,14 +77,9 @@ final class PostTranslationTest extends TestCase
     private function switch(
         UrlFinderInterface $finder,
         array $posts,
-        string $path = '/blog/hello',
-        bool $codeInUrl = false
+        string $url = self::URL,
+        string $baseUrl = 'https://shop.test/'
     ): string {
-        $request = $this->createMock(Request::class);
-        $request->method('getPathInfo')->willReturn($path);
-        $requestFactory = $this->createMock(RequestFactory::class);
-        $requestFactory->method('create')->willReturn($request);
-
         $translations = $this->createMock(Translations::class);
         $translations->method('getByStore')->willReturn($posts);
         $translations->method('getUrl')->willReturn('https://shop.test/ciao');
@@ -93,9 +88,8 @@ final class PostTranslationTest extends TestCase
         $from->method('getId')->willReturn(1);
         $target = $this->createMock(Store::class);
         $target->method('getId')->willReturn(2);
-        $target->method('getCode')->willReturn('ita');
-        $target->method('isUseStoreInUrl')->willReturn($codeInUrl);
+        $target->method('getBaseUrl')->willReturn($baseUrl);
 
-        return (new PostTranslation($finder, $requestFactory, $translations))->switch($from, $target, self::URL);
+        return (new PostTranslation($finder, $translations))->switch($from, $target, $url);
     }
 }

@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace MageOS\Blog\Model\Post;
 
+use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\Blog\Api\Data\PostInterface;
+use MageOS\Blog\Api\PostRepositoryInterface;
 use MageOS\Blog\Model\BlogPostStatus;
 use MageOS\Blog\Model\Config;
 use MageOS\Blog\Model\Post\Link\StoreLinkManager;
 use MageOS\Blog\Model\Post\Link\TranslationLinkManager;
-use MageOS\Blog\Model\ResourceModel\Post\CollectionFactory;
 use MageOS\Blog\Model\StoreVisibility;
 use MageOS\Blog\Model\Url\Permalink;
 
@@ -23,7 +24,8 @@ class Translations
     public function __construct(
         private readonly TranslationLinkManager $translationLinks,
         private readonly StoreLinkManager $storeLinks,
-        private readonly CollectionFactory $collectionFactory,
+        private readonly PostRepositoryInterface $repository,
+        private readonly SearchCriteriaBuilder $searchCriteriaBuilder,
         private readonly StoreManagerInterface $storeManager,
         private readonly StoreVisibility $storeVisibility,
         private readonly Config $config,
@@ -73,15 +75,14 @@ class Translations
      */
     private function publishedPosts(array $postIds): array
     {
-        $collection = $this->collectionFactory->create();
-        $collection->addFieldToFilter(PostInterface::POST_ID, ['in' => $postIds]);
-        $collection->addFieldToFilter(PostInterface::STATUS, (string) BlogPostStatus::Published->value);
+        $criteria = $this->searchCriteriaBuilder
+            ->addFilter(PostInterface::POST_ID, $postIds, 'in')
+            ->addFilter(PostInterface::STATUS, BlogPostStatus::Published->value)
+            ->create();
 
         $posts = [];
-        foreach ($collection->getItems() as $post) {
-            if ($post instanceof PostInterface) {
-                $posts[(int) $post->getPostId()] = $post;
-            }
+        foreach ($this->repository->getList($criteria)->getItems() as $post) {
+            $posts[(int) $post->getPostId()] = $post;
         }
         ksort($posts);
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace MageOS\Blog\Model\StoreSwitcher;
 
-use Magento\Framework\HTTP\PhpEnvironment\RequestFactory;
 use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreSwitcherInterface;
@@ -23,7 +22,6 @@ class PostTranslation implements StoreSwitcherInterface
 {
     public function __construct(
         private readonly UrlFinderInterface $urlFinder,
-        private readonly RequestFactory $requestFactory,
         private readonly Translations $translations,
     ) {
     }
@@ -46,15 +44,19 @@ class PostTranslation implements StoreSwitcherInterface
     }
 
     /**
-     * The URL to redirect to is already on the target store view, so its store code is the one to remove.
+     * The path without the folder and the store code of the shop. The URL to redirect to is already on the
+     * target store view, so its base URL is the one to compare with.
      */
     private function path(string $url, StoreInterface $targetStore): string
     {
-        $path = ltrim((string) $this->requestFactory->create(['uri' => $url])->getPathInfo(), '/');
-        $prefix = $targetStore->getCode() . '/';
+        $path = $this->urlPath($url);
+        $basePath = $targetStore instanceof Store ? $this->urlPath($targetStore->getBaseUrl()) : '';
 
-        return $targetStore instanceof Store && $targetStore->isUseStoreInUrl() && str_starts_with($path, $prefix)
-            ? substr($path, \strlen($prefix))
-            : $path;
+        return $basePath !== '' && str_starts_with($path, $basePath) ? substr($path, \strlen($basePath)) : $path;
+    }
+
+    private function urlPath(string $url): string
+    {
+        return ltrim((string) preg_replace('~^https?://[^/?#]*|[?#].*$~i', '', $url), '/');
     }
 }
