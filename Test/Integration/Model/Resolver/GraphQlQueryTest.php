@@ -10,6 +10,7 @@ use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\GraphQl\Query\Fields;
 use Magento\Framework\GraphQl\Query\QueryProcessor;
 use Magento\Framework\GraphQl\Schema\SchemaGeneratorInterface;
+use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Framework\ObjectManagerInterface;
 use Magento\GraphQl\Model\Query\ContextFactoryInterface;
 use Magento\Store\Model\ScopeInterface;
@@ -77,6 +78,27 @@ final class GraphQlQueryTest extends TestCase
 
         self::assertNull($data['route']);
         self::assertNull($data['urlResolver']);
+    }
+
+    /**
+     * @magentoDataFixture Magento/Catalog/_files/product_simple.php
+     */
+    public function test_product_and_home_page_urls_still_resolve(): void
+    {
+        $modules = $this->objectManager->get(ModuleManager::class);
+        if (!$modules->isEnabled('Magento_CatalogUrlRewriteGraphQl') || !$modules->isEnabled('Magento_CmsUrlRewriteGraphQl')) {
+            self::markTestSkipped('The catalog and CMS URL resolvers are not installed.');
+        }
+
+        $data = $this->query(<<<'GRAPHQL'
+            {
+                product: route(url: "simple-product.html") { __typename type }
+                home: urlResolver(url: "/") { type }
+            }
+            GRAPHQL);
+
+        self::assertSame(['__typename' => 'SimpleProduct', 'type' => 'PRODUCT'], $data['product']);
+        self::assertSame(['type' => 'CMS_PAGE'], $data['home']);
     }
 
     public function test_include_root_in_a_parent_filter_includes_only_real_roots_and_the_requested_children(): void
@@ -273,6 +295,39 @@ final class GraphQlQueryTest extends TestCase
         self::assertSame(['id' => $postId, 'title' => 'Updated', 'categories' => [['id' => $categoryId]]], $data['updated']);
         self::assertSame([], $data['cleared']['categories']);
         self::assertTrue($data['removed']);
+    }
+
+    public function test_a_mutation_can_feature_a_post(): void
+    {
+        $post = $this->post('post', $this->category('some-category'));
+
+        $result = $this->execute(
+            'mutation Feature($id: ID!) {
+                updateBlogPost(id: $id, input: {is_featured: true}) { is_featured }
+                createBlogPost(input: {title: "Draft"}) { is_featured }
+            }',
+            ['id' => base64_encode('blogpost/' . $post)],
+            true
+        );
+
+        self::assertTrue($result['data']['updateBlogPost']['is_featured']);
+        self::assertFalse($result['data']['createBlogPost']['is_featured']);
+    }
+
+    public function test_posts_can_be_sorted_and_filtered_by_featured(): void
+    {
+        $category = $this->category('some-category');
+        $this->post('new', $category, '2023-01-01');
+        $repository = $this->objectManager->get(PostRepositoryInterface::class);
+        $repository->save($repository->getById($this->post('old', $category, '2021-01-01'))->setIsFeatured(true));
+
+        $data = $this->execute('{
+            sorted: blogPosts(sort: {is_featured: DESC, publish_date: DESC}) { items { url_key } }
+            featured: blogPosts(filter: {is_featured: {eq: "1"}}) { items { url_key } }
+        }')['data'];
+
+        self::assertSame(['old', 'new'], array_column($data['sorted']['items'], 'url_key'));
+        self::assertSame(['old'], array_column($data['featured']['items'], 'url_key'));
     }
 
     public function test_admin_granted_only_post_access_cannot_manage_categories(): void

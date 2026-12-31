@@ -67,7 +67,7 @@ class BlogFeed implements DataProviderInterface
         }
 
         return [
-            'title' => (string) $store->getName() . ' — ' . (string) __('Blog'),
+            'title' => (string) $store->getName() . ' — ' . $this->config->getIndexTitle(),
             'description' => (string) __('Latest blog posts from %1', $store->getName()),
             'link' => $this->urlBuilder->getUrl(
                 '',

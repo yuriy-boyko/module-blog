@@ -23,6 +23,7 @@ class PostManagement implements PostManagementInterface
         PostInterface::FEATURED_IMAGE_ALT,
         PostInterface::AUTHOR_ID,
         PostInterface::PUBLISH_DATE,
+        PostInterface::IS_FEATURED,
         PostInterface::STATUS,
         PostInterface::META_TITLE,
         PostInterface::META_DESCRIPTION,
@@ -36,6 +37,7 @@ class PostManagement implements PostManagementInterface
         PostInterface::CATEGORY_IDS,
         PostInterface::TAG_IDS,
         PostInterface::RELATED_POST_IDS,
+        PostInterface::TRANSLATION_IDS,
         PostInterface::RELATED_PRODUCT_IDS,
     ];
 

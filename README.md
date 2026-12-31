@@ -41,6 +41,7 @@ All settings live under **Stores → Configuration → Blog → Blog**.
 | Path | Purpose |
 | --- | --- |
 | `mageos_blog/general/enabled` | Master kill switch. Router and cron both short-circuit when off. |
+| `mageos_blog/index/{title,intro,meta_title,meta_description}` | Heading, intro text and meta tags of the blog home, per store view. The title also names the blog in breadcrumbs and the RSS feed. |
 | `mageos_blog/post/posts_per_page` | Listing pagination size. |
 | `mageos_blog/post/default_robots` | Fallback `meta robots` value for posts that don't override it. |
 | `mageos_blog/seo/og_default_type` | Default `og:type`. Usually `article`. |
@@ -48,8 +49,29 @@ All settings live under **Stores → Configuration → Blog → Blog**.
 | `mageos_blog/seo/twitter_site` | Twitter handle used for `twitter:site`. |
 | `mageos_blog/permalink/{route,search,category,tag,author}` | Blog route and the URL segments of the search, category, tag and author pages, per store view. See [Storefront URLs](#storefront-urls). |
 | `mageos_blog/sidebar/*` | Per-widget toggles for search, recent posts, category list, tag cloud, archive. |
-| `mageos_blog/sitemap/{post,category,tag}/*` | Per-entity sitemap enable + `changefreq` + `priority`. |
+| `mageos_blog/sitemap/{post,category,tag,author,index}/*` | Per-entity sitemap enable + `changefreq` + `priority`. |
 | `mageos_blog/rss/enabled`, `mageos_blog/rss/limit` | RSS feed at `/blog/rss`. |
+
+## Featured posts
+
+Switch on **Featured** in the post form, or edit the column in the post grid. Featured posts come first on the blog home and on their category pages, newest first, with a "Featured" label. Tag, author and search pages keep their order. GraphQL and REST expose the field as `is_featured`.
+
+## Translations
+
+To give each language its own post, write one post per store view and select the others under **Stores > Translations** in one of them. The link works in both directions. Then:
+
+- the pages of all of them get `hreflang` tags, with `x-default` for the default store view
+- Magento's language switcher opens the translation instead of the home page
+
+A post assigned to a store view comes before one assigned to all store views. Unpublished translations are left out until they are published. When store views share a locale, the `hreflang` tag points to the first one, starting with the default store view. REST exposes the field as `translation_ids`.
+
+To print the tags with another module, remove the block `mageos_blog.post.hreflang`.
+
+## Previewing a post
+
+**Preview** in the post form opens the last saved version on the storefront, whatever its status. With several store views, the arrow next to the button lists them. **Save and Continue Edit** saves without leaving the form.
+
+The link is signed and works for one hour, for anyone who has it, so it can be sent to a colleague for review. The page is never cached, tells search engines not to index it and does not count views. Rotating the encryption key ends all links at once.
 
 ## Compatibility
 
