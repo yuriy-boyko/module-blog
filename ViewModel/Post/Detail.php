@@ -7,6 +7,7 @@ namespace MageOS\Blog\ViewModel\Post;
 use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\DataObject;
 use Magento\Framework\Registry;
+use Magento\Framework\Stdlib\DateTime\TimezoneInterface;
 use Magento\Framework\UrlInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Store\Model\StoreManagerInterface;
@@ -31,7 +32,8 @@ class Detail implements ArgumentInterface, PostPresenterInterface
         private readonly TagRepositoryInterface $tagRepository,
         private readonly SearchCriteriaBuilder $searchCriteriaBuilder,
         private readonly RelatedPostsProviderInterface $relatedPostsProvider,
-        private readonly Permalink $permalink
+        private readonly Permalink $permalink,
+        private readonly TimezoneInterface $localeDate,
     ) {
     }
 
@@ -77,6 +79,11 @@ class Detail implements ArgumentInterface, PostPresenterInterface
     private function permalink(): Permalink
     {
         return $this->permalink;
+    }
+
+    private function localeDate(): TimezoneInterface
+    {
+        return $this->localeDate;
     }
 
     public function getFeaturedImageAlt(?PostInterface $post = null): string
@@ -244,6 +251,15 @@ class Detail implements ArgumentInterface, PostPresenterInterface
             ],
         ];
 
+        $authorName = $this->getAuthorName($post);
+        if ($authorName !== null && $authorName !== '') {
+            $data['author'] = ['@type' => 'Person', 'name' => $authorName];
+            $authorUrl = $this->getAuthorUrl($post);
+            if ($authorUrl !== null) {
+                $data['author']['url'] = $authorUrl;
+            }
+        }
+
         $published = $this->formatIso($post->getPublishDate());
         if ($published !== '') {
             $data['datePublished'] = $published;
@@ -263,7 +279,8 @@ class Detail implements ArgumentInterface, PostPresenterInterface
             $data['description'] = $description;
         }
 
-        $json = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        // HEX_TAG: a "</script>" in a title would otherwise close the JSON-LD element.
+        $json = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
 
         return $json !== false ? $json : '';
     }
@@ -294,7 +311,22 @@ class Detail implements ArgumentInterface, PostPresenterInterface
 
         return $field === 'title'
             ? (string) $post->getTitle()
-            : (string) ($post->getShortContent() ?? '');
+            : $this->toPlainText((string) ($post->getShortContent() ?? ''));
+    }
+
+    /**
+     * The excerpt is HTML; a meta tag shows markup as literal text.
+     */
+    private function toPlainText(string $html): string
+    {
+        $text = (string) preg_replace(
+            ['#<(style|script)\b[^>]*>.*?</\1>#is', '#\{\{.*?\}\}#s', '#<[^>]+>#'],
+            ' ',
+            $html
+        );
+
+        // phpcs:ignore Magento2.Functions.DiscouragedFunction.Discouraged -- decodes to plain text; output is escaped
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
     }
 
     private function readField(PostInterface $post, string $field): string
