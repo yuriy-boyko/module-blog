@@ -11,6 +11,8 @@
     <settings>
         <buttons>
             <button name="save" class="MageOS\Blog\Block\Adminhtml\Post\Edit\SaveButton"/>
+            <button name="save_and_continue" class="MageOS\Blog\Block\Adminhtml\Post\Edit\SaveAndContinueButton"/>
+            <button name="preview" class="MageOS\Blog\Block\Adminhtml\Post\Edit\PreviewButton"/>
             <button name="delete" class="MageOS\Blog\Block\Adminhtml\Post\Edit\DeleteButton"/>
             <button name="back" class="MageOS\Blog\Block\Adminhtml\Post\Edit\BackButton"/>
         </buttons>
@@ -236,6 +238,7 @@
                 <select>
                     <settings>
                         <options class="MageOS\Blog\Model\Config\Source\Robots"/>
+                        <caption translate="true">-- Use Default --</caption>
                     </settings>
                 </select>
             </formElements>
@@ -349,7 +352,13 @@
         <field name="related_product_ids" formElement="select" sortOrder="20">
             <argument name="data" xsi:type="array">
                 <item name="config" xsi:type="array">
-                    <item name="component" xsi:type="string">Magento_Ui/js/form/element/ui-select</item>
+                    <item name="component" xsi:type="string">MageOS_Blog/js/form/element/product-select</item>
+                    <item name="searchOptions" xsi:type="boolean">true</item>
+                    <item name="searchUrl" xsi:type="url" path="mageos_blog/post/searchProducts"/>
+                    <item name="filterPlaceholder" xsi:type="string" translate="true">Product name or SKU</item>
+                    <item name="emptyOptionsHtml" xsi:type="string" translate="true">Type to search for products</item>
+                    <item name="filterRateLimit" xsi:type="string">400</item>
+                    <item name="filterRateLimitMethod" xsi:type="string">notifyWhenChangesStop</item>
                     <item name="filterOptions" xsi:type="boolean">true</item>
                     <item name="chipsEnabled" xsi:type="boolean">true</item>
                     <item name="disableLabel" xsi:type="boolean">true</item>
