@@ -21,6 +21,7 @@ use MageOS\Blog\Model\Post\Link\RelatedProductLinkManager;
 use MageOS\Blog\Model\Post\Link\StoreLinkManager;
 use MageOS\Blog\Model\Post\Link\TagLinkManager;
 use MageOS\Blog\Model\Post\Link\TranslationLinkManager;
+use MageOS\Blog\Model\Post\LinkValidator;
 use MageOS\Blog\Model\Post\ProductPageCache;
 use MageOS\Blog\Model\Post\StoreHandover;
 use MageOS\Blog\Model\Post\TranslationPageCache;
@@ -47,6 +48,7 @@ class PostRepository implements PostRepositoryInterface
         private readonly StoreHandover $storeHandover,
         private readonly RewriteHandover $rewriteHandover,
         private readonly DateTime $dateTime,
+        private readonly LinkValidator $linkValidator,
     ) {
     }
 
@@ -56,6 +58,7 @@ class PostRepository implements PostRepositoryInterface
             throw new CouldNotSaveException(__('Unsupported post entity: %1', $post::class));
         }
 
+        $this->linkValidator->validate($post);
         $changesStorefront = $post->changesStorefront();
         $published = BlogPostStatus::Published->value;
         $isNewlyPublished = $post->getStatus() === $published && (int) $post->getOrigData('status') !== $published;
