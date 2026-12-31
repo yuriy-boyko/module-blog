@@ -54,7 +54,7 @@ class Save extends Action implements HttpPostActionInterface
 
             $this->messageManager->addSuccessMessage((string) __('Post saved.'));
 
-            if ((int) $this->getRequest()->getParam('back')) {
+            if ($this->getRequest()->getParam('back')) {
                 return $result->setPath('*/*/edit', ['post_id' => (int) $saved->getPostId()]);
             }
             return $result->setPath('*/*/');
@@ -103,6 +103,9 @@ class Save extends Action implements HttpPostActionInterface
 
         if (isset($data['status'])) {
             $post->setStatus((int) $data['status']);
+        }
+        if (isset($data['is_featured'])) {
+            $post->setIsFeatured((bool) $data['is_featured']);
         }
         if (isset($data['author_id']) && $data['author_id'] !== '') {
             $post->setAuthorId((int) $data['author_id']);
