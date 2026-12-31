@@ -14,6 +14,7 @@ use MageOS\Blog\Model\Post\Link\RelatedPostLinkManager;
 use MageOS\Blog\Model\Post\Link\RelatedProductLinkManager;
 use MageOS\Blog\Model\Post\Link\StoreLinkManager;
 use MageOS\Blog\Model\Post\Link\TagLinkManager;
+use MageOS\Blog\Model\Post\Link\TranslationLinkManager;
 use MageOS\Blog\Model\ResourceModel\Post\CollectionFactory;
 
 class DataProvider extends AbstractDataProvider
@@ -41,6 +42,7 @@ class DataProvider extends AbstractDataProvider
         private readonly RelatedPostLinkManager $relatedPostLinks,
         private readonly RelatedProductLinkManager $relatedProductLinks,
         private readonly IoFile $ioFile,
+        private readonly TranslationLinkManager $translationLinks,
         array $meta = [],
         array $data = [],
     ) {
@@ -72,6 +74,7 @@ class DataProvider extends AbstractDataProvider
             $data['category_ids'] = array_map('strval', $this->categoryLinks->getLinkedIds($id));
             $data['tag_ids'] = array_map('strval', $this->tagLinks->getLinkedIds($id));
             $data['related_post_ids'] = array_map('strval', $this->relatedPostLinks->getLinkedIds($id));
+            $data['translation_ids'] = array_map('strval', $this->translationLinks->getLinkedIds($id));
             $data['related_product_ids'] = array_map('strval', $this->relatedProductLinks->getLinkedIds($id));
             $this->loadedData[$id] = $data;
         }

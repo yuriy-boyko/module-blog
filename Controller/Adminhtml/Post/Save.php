@@ -54,7 +54,7 @@ class Save extends Action implements HttpPostActionInterface
 
             $this->messageManager->addSuccessMessage((string) __('Post saved.'));
 
-            if ((int) $this->getRequest()->getParam('back')) {
+            if ($this->getRequest()->getParam('back')) {
                 return $result->setPath('*/*/edit', ['post_id' => (int) $saved->getPostId()]);
             }
             return $result->setPath('*/*/');
@@ -104,6 +104,9 @@ class Save extends Action implements HttpPostActionInterface
         if (isset($data['status'])) {
             $post->setStatus((int) $data['status']);
         }
+        if (isset($data['is_featured'])) {
+            $post->setIsFeatured((bool) $data['is_featured']);
+        }
         if (isset($data['author_id']) && $data['author_id'] !== '') {
             $post->setAuthorId((int) $data['author_id']);
         }
@@ -112,6 +115,7 @@ class Save extends Action implements HttpPostActionInterface
         $post->setCategoryIds($this->parseIdList($data['category_ids'] ?? []));
         $post->setTagIds($this->parseIdList($data['tag_ids'] ?? []));
         $post->setRelatedPostIds($this->parseIdList($data['related_post_ids'] ?? []));
+        $post->setTranslationIds($this->parseIdList($data['translation_ids'] ?? []));
         $post->setRelatedProductIds($this->parseIdList($data['related_product_ids'] ?? []));
 
         foreach (['featured_image', 'og_image'] as $field) {
