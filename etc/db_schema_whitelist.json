@@ -10,6 +10,7 @@
             "featured_image_alt": true,
             "author_id": true,
             "publish_date": true,
+            "is_featured": true,
             "reading_time": true,
             "views_count": true,
             "status": true,
@@ -195,6 +196,17 @@
             "PRIMARY": true,
             "MAGEOS_BLOG_POST_RELATED_POST_POST_ID_MAGEOS_BLOG_POST_POST_ID": true,
             "FK_DCBED3FD8CEC679C0F00FD7734F8B954": true
+        }
+    },
+    "mageos_blog_post_translation": {
+        "column": {
+            "post_id": true,
+            "translation_post_id": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MAGEOS_BLOG_POST_TRANSLATION_POST_ID_MAGEOS_BLOG_POST_POST_ID": true,
+            "FK_5531366B0CE24F7C2B5B59E6EDB17F7B": true
         }
     }
 }
