@@ -50,7 +50,7 @@ All settings live under **Stores → Configuration → Blog → Blog**.
 | `mageos_blog/permalink/{route,search,archive,category,tag,author}` | Blog route and the URL segments of the search, archive, category, tag and author pages, per store view. See [Storefront URLs](#storefront-urls). |
 | `mageos_blog/sidebar/*` | Switch and position of each sidebar widget, and the number of recent posts. See [Sidebar](#sidebar). |
 | `mageos_blog/sitemap/{post,category,tag,author,index}/*` | Per-entity sitemap enable + `changefreq` + `priority`. |
-| `mageos_blog/rss/enabled`, `mageos_blog/rss/limit` | RSS feed at `/blog/rss`. |
+| `mageos_blog/rss/enabled`, `mageos_blog/rss/limit` | RSS feed at `/blog/rss`, with the posts of the store view. |
 
 ## Sidebar
 
@@ -93,6 +93,8 @@ Set an **Unpublish Date** in the post form, and cron changes the post to **Archi
 ## Changing many posts at once
 
 Select posts in the grid and use **Actions** to publish or unpublish them, add them to a category, remove them from one or change their author. Adding a category keeps the others.
+
+A post can have no author. Inactive authors can't be picked, but a post keeps the one it has.
 
 ## Previewing a post
 
