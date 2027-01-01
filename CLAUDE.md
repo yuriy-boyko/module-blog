@@ -32,7 +32,7 @@ bin/magento cache:clean
 
 ## Known gaps
 
-The `mageos_blog/sidebar/*` settings and the categories' "include in menu" and "include in sidebar" flags are saved but nothing reads them on the storefront yet.
+The categories' "include in menu" flag is saved but nothing reads it on the storefront yet.
 
 ## Conventions
 
