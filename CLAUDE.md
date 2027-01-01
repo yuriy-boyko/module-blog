@@ -16,7 +16,7 @@ bin/magento cache:clean
 
 ## Architecture: the non-obvious pieces
 
-- **URLs are rows in `url_rewrite`.** There is no custom router. `Plugin/Repository/*/UrlRewritePlugin` writes the rows when an entity is saved through its repository; `Observer/RegenerateUrlRewritesOnPermalinkChange` and `Console/Command/RegenerateUrlRewrites` rebuild them. Saving through a resource model skips them. Always build paths with `Model/Url/Permalink`, because the segments are configurable per store view.
+- **URLs are rows in `url_rewrite`.** There is no custom router. `Plugin/Repository/*/UrlRewritePlugin` writes the rows when an entity is saved through its repository; `Observer/RegenerateUrlRewritesOnPermalinkChange` and `Console/Command/RegenerateUrlRewrites` rebuild them. Saving through a resource model skips them. They are written through `Model/Url/ChangedRewritePersister`, which skips unchanged rows: writing them again locks the table, and two saves at the same moment then block each other. Always build paths with `Model/Url/Permalink`, because the segments are configurable per store view.
 - **Everything is gated by `mageos_blog/general/enabled`**, which defaults to `0`. Every entry point must check it. Widgets extend `Block/Widget/AbstractWidget`, which does; cron jobs ask `Model/EnabledStores`, because the setting can differ per store view.
 - **Config is read through `Model/Config.php`** only. Fields are in `etc/adminhtml/system.xml`, defaults in `etc/config.xml`.
 - **ViewModels that render post cards** implement `PostPresenterInterface` through `PostPresenterTrait`; listings with pages implement `PaginationInterface`. `Test/Unit/ViewModel/PostPresenterConformanceTest` covers them all.
