@@ -72,6 +72,10 @@ A store view shows one post of the group. When a translation is published, its s
 
 To print the tags with another module, remove the block `mageos_blog.post.hreflang`.
 
+## Duplicating a post
+
+**Duplicate** in the post form or in the grid opens a copy as a draft, with its own URL key. It keeps the texts, images, categories, tags, related items and store views. Dates, views, translations and **Featured** are not copied.
+
 ## Previewing a post
 
 **Preview** in the post form opens the last saved version on the storefront, whatever its status. With several store views, the arrow next to the button lists them. **Save and Continue Edit** saves without leaving the form.
