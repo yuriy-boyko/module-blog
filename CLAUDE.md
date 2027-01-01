@@ -25,6 +25,11 @@ bin/magento cache:clean
 - **`update_time` columns update themselves.** A direct SQL update that is not an edit, such as the view counter, must set `update_time` to itself, or sitemap and JSON-LD report a false modification date.
 - **`publish_date` is stored in UTC** and shown in the store's language and time zone.
 - **GraphQL:** resolvers are in `Model/Resolver/`. The URL resolver data providers in `etc/graphql/di.xml` must be added next to the core ones, never replace them.
+- **IDs that point to another row** (author, parent, store views, links) are checked by `Model/Post/LinkValidator` when the repository saves, so a wrong one gives a readable error.
+
+## Browser tests
+
+`Test/e2e/` (Playwright) runs in CI on Luma and by hand on a Hyvä shop, see `Test/e2e/README.md`. Select by `mageos-blog-*` class names, never by text or by markup only one theme has.
 
 ## Hyvä support lives in a companion package
 
