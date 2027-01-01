@@ -16,6 +16,7 @@ use Magento\Store\Model\StoreManagerInterface;
 use MageOS\Blog\Api\PostRepositoryInterface;
 use MageOS\Blog\Model\Config;
 use MageOS\Blog\Model\Post\PreviewLink;
+use MageOS\Blog\Model\Seo\PageHead;
 use MageOS\Blog\Model\StoreVisibility;
 
 /**
@@ -33,7 +34,8 @@ class Preview implements HttpGetActionInterface
         private readonly Registry $registry,
         private readonly StoreManagerInterface $storeManager,
         private readonly StoreVisibility $storeVisibility,
-        private readonly PreviewLink $previewLink
+        private readonly PreviewLink $previewLink,
+        private readonly PageHead $pageHead
     ) {
     }
 
@@ -64,7 +66,7 @@ class Preview implements HttpGetActionInterface
 
         /** @var Page $page */
         $page = $this->resultFactory->create(ResultFactory::TYPE_PAGE);
-        $page->getConfig()->getTitle()->set((string) ($post->getMetaTitle() ?: $post->getTitle()));
+        $this->pageHead->setTitle($page->getConfig(), $post->getMetaTitle(), (string) $post->getTitle());
         $page->getConfig()->setRobots('NOINDEX,NOFOLLOW');
         $page->setHeader('X-Robots-Tag', 'noindex, nofollow', true);
 

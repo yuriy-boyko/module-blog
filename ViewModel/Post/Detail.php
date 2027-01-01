@@ -17,6 +17,7 @@ use MageOS\Blog\Api\RelatedPostsProviderInterface;
 use MageOS\Blog\Api\TagRepositoryInterface;
 use MageOS\Blog\Controller\Post\View as PostViewController;
 use MageOS\Blog\Model\Config;
+use MageOS\Blog\Model\Config\Source\OgType;
 use MageOS\Blog\Model\Url\Permalink;
 
 class Detail implements ArgumentInterface, PostPresenterInterface
@@ -90,7 +91,7 @@ class Detail implements ArgumentInterface, PostPresenterInterface
     {
         $post ??= $this->getPost();
 
-        return $post === null ? '' : (string) ($post->getFeaturedImageAlt() ?? $post->getTitle());
+        return $post === null ? '' : (trim((string) $post->getFeaturedImageAlt()) ?: (string) $post->getTitle());
     }
 
     /**
@@ -162,9 +163,14 @@ class Detail implements ArgumentInterface, PostPresenterInterface
             return [];
         }
 
-        $type = (string) ($post->getOgType() !== null && $post->getOgType() !== ''
-            ? $post->getOgType()
-            : ($this->config->getOgDefaultType() !== '' ? $this->config->getOgDefaultType() : 'article'));
+        // REST and GraphQL take any text: an unknown type counts as not set.
+        $type = 'article';
+        foreach ([(string) $post->getOgType(), $this->config->getOgDefaultType()] as $candidate) {
+            if (\in_array($candidate, OgType::TYPES, true)) {
+                $type = $candidate;
+                break;
+            }
+        }
 
         $tags = [
             'og:type' => $type,
@@ -291,8 +297,9 @@ class Detail implements ArgumentInterface, PostPresenterInterface
         if ($post === null) {
             return null;
         }
-        if ($post->getOgImage() !== null && $post->getOgImage() !== '') {
-            return $this->mediaUrl() . 'mageos_blog/' . $post->getOgImage();
+        $ogImage = trim((string) $post->getOgImage());
+        if ($ogImage !== '') {
+            return $this->mediaUrl() . 'mageos_blog/' . $ogImage;
         }
 
         return $this->getFeaturedImageUrl($post);
@@ -337,7 +344,7 @@ class Detail implements ArgumentInterface, PostPresenterInterface
         }
         $value = $post->{$getter}();
 
-        return $value === null ? '' : (string) $value;
+        return trim((string) $value);
     }
 
     private function readTimestamp(PostInterface $post, string $key): ?string
