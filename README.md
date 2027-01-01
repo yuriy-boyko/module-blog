@@ -101,7 +101,7 @@ Set an **Unpublish Date** in the post form, and cron changes the post to **Archi
 
 Select posts in the grid and use **Actions** to publish or unpublish them, add them to a category, remove them from one or change their author. Adding a category keeps the others.
 
-A post can have no author. Inactive authors can't be picked, but a post keeps the one it has.
+A post can have no author. Inactive authors can't be picked, but a post keeps the one it has. The Twitter, LinkedIn and website fields of an author take a full `https://` address; the form, REST and GraphQL refuse anything else. Values saved before this check stay until they are changed.
 
 ## Previewing a post
 

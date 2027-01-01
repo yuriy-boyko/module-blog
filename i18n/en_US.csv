@@ -371,3 +371,5 @@ Website,Website
 "Show in Main Menu","Show in Main Menu"
 "Adds a ""Blog"" link to the main menu, with the blog categories that have ""Include in Menu"" below it. Flush the cache after changing it.","Adds a ""Blog"" link to the main menu, with the blog categories that have ""Include in Menu"" below it. Flush the cache after changing it."
 "Shows the category below ""Blog"" in the main menu. The ""Blog"" link is switched on in Stores > Configuration > Blog > Blog > General.","Shows the category below ""Blog"" in the main menu. The ""Blog"" link is switched on in Stores > Configuration > Blog > Blog > General."
+"""%1"" must be a full address that starts with https://, for example https://example.com/jane.","""%1"" must be a full address that starts with https://, for example https://example.com/jane."
+"Full address, starting with https://","Full address, starting with https://"
