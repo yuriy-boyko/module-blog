@@ -18,6 +18,11 @@ class Config
     public const XML_PATH_PERMALINK_TAG = 'mageos_blog/permalink/tag';
     public const XML_PATH_PERMALINK_AUTHOR = 'mageos_blog/permalink/author';
 
+    public const XML_PATH_INDEX_TITLE = 'mageos_blog/index/title';
+    public const XML_PATH_INDEX_INTRO = 'mageos_blog/index/intro';
+    public const XML_PATH_INDEX_META_TITLE = 'mageos_blog/index/meta_title';
+    public const XML_PATH_INDEX_META_DESCRIPTION = 'mageos_blog/index/meta_description';
+
     public const XML_PATH_POSTS_PER_PAGE = 'mageos_blog/post/posts_per_page';
     public const XML_PATH_DEFAULT_ROBOTS = 'mageos_blog/post/default_robots';
 
@@ -57,6 +62,8 @@ class Config
     public const XML_PATH_RELATED_POSTS_LIMIT = 'mageos_blog/related_posts/limit';
     public const XML_PATH_RELATED_POSTS_TITLE = 'mageos_blog/related_posts/title';
 
+    private const XML_PATH_LOCALE = 'general/locale/code';
+
     public function __construct(private readonly ScopeConfigInterface $scopeConfig)
     {
     }
@@ -64,6 +71,11 @@ class Config
     public function isEnabled(?int $storeId = null): bool
     {
         return $this->scopeConfig->isSetFlag(self::XML_PATH_ENABLED, ScopeInterface::SCOPE_STORE, $storeId);
+    }
+
+    public function getLocale(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_LOCALE, $storeId);
     }
 
     /**
@@ -84,6 +96,32 @@ class Config
     public function getPermalinkSegment(string $path, ?int $storeId = null): string
     {
         return trim((string) $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE, $storeId));
+    }
+
+    /**
+     * The name of the blog: heading of the blog home, breadcrumb and RSS title.
+     */
+    public function getIndexTitle(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_INDEX_TITLE, $storeId) ?: (string) __('Blog');
+    }
+
+    /**
+     * Admin-authored HTML.
+     */
+    public function getIndexIntro(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_INDEX_INTRO, $storeId);
+    }
+
+    public function getIndexMetaTitle(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_INDEX_META_TITLE, $storeId) ?: $this->getIndexTitle($storeId);
+    }
+
+    public function getIndexMetaDescription(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_INDEX_META_DESCRIPTION, $storeId);
     }
 
     public function getPostsPerPage(?int $storeId = null): int
@@ -241,5 +279,10 @@ class Config
             ScopeInterface::SCOPE_STORE,
             $storeId
         );
+    }
+
+    private function getText(string $path, ?int $storeId): string
+    {
+        return trim((string) $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE, $storeId));
     }
 }
