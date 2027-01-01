@@ -178,6 +178,7 @@
                     <field id="frequency" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Frequency</label>
                         <source_model>Magento\Sitemap\Model\Config\Source\Frequency</source_model>
+                        <backend_model>MageOS\Blog\Model\Config\Backend\KnownOptions</backend_model>
                     </field>
                     <field id="priority" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Priority</label>
@@ -195,6 +196,7 @@
                     <field id="frequency" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Frequency</label>
                         <source_model>Magento\Sitemap\Model\Config\Source\Frequency</source_model>
+                        <backend_model>MageOS\Blog\Model\Config\Backend\KnownOptions</backend_model>
                     </field>
                     <field id="priority" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Priority</label>
@@ -212,6 +214,7 @@
                     <field id="frequency" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Frequency</label>
                         <source_model>Magento\Sitemap\Model\Config\Source\Frequency</source_model>
+                        <backend_model>MageOS\Blog\Model\Config\Backend\KnownOptions</backend_model>
                     </field>
                     <field id="priority" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Priority</label>
@@ -229,6 +232,7 @@
                     <field id="frequency" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Frequency</label>
                         <source_model>Magento\Sitemap\Model\Config\Source\Frequency</source_model>
+                        <backend_model>MageOS\Blog\Model\Config\Backend\KnownOptions</backend_model>
                     </field>
                     <field id="priority" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Priority</label>
@@ -246,6 +250,7 @@
                     <field id="frequency" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Frequency</label>
                         <source_model>Magento\Sitemap\Model\Config\Source\Frequency</source_model>
+                        <backend_model>MageOS\Blog\Model\Config\Backend\KnownOptions</backend_model>
                     </field>
                     <field id="priority" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
                         <label>Priority</label>
