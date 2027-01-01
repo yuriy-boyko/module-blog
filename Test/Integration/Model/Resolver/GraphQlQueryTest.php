@@ -10,6 +10,7 @@ use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\GraphQl\Query\Fields;
 use Magento\Framework\GraphQl\Query\QueryProcessor;
 use Magento\Framework\GraphQl\Schema\SchemaGeneratorInterface;
+use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Framework\ObjectManagerInterface;
 use Magento\GraphQl\Model\Query\ContextFactoryInterface;
 use Magento\Store\Model\ScopeInterface;
@@ -77,6 +78,27 @@ final class GraphQlQueryTest extends TestCase
 
         self::assertNull($data['route']);
         self::assertNull($data['urlResolver']);
+    }
+
+    /**
+     * @magentoDataFixture Magento/Catalog/_files/product_simple.php
+     */
+    public function test_product_and_home_page_urls_still_resolve(): void
+    {
+        $modules = $this->objectManager->get(ModuleManager::class);
+        if (!$modules->isEnabled('Magento_CatalogUrlRewriteGraphQl') || !$modules->isEnabled('Magento_CmsUrlRewriteGraphQl')) {
+            self::markTestSkipped('The catalog and CMS URL resolvers are not installed.');
+        }
+
+        $data = $this->query(<<<'GRAPHQL'
+            {
+                product: route(url: "simple-product.html") { __typename type }
+                home: urlResolver(url: "/") { type }
+            }
+            GRAPHQL);
+
+        self::assertSame(['__typename' => 'SimpleProduct', 'type' => 'PRODUCT'], $data['product']);
+        self::assertSame(['type' => 'CMS_PAGE'], $data['home']);
     }
 
     public function test_include_root_in_a_parent_filter_includes_only_real_roots_and_the_requested_children(): void
@@ -273,6 +295,28 @@ final class GraphQlQueryTest extends TestCase
         self::assertSame(['id' => $postId, 'title' => 'Updated', 'categories' => [['id' => $categoryId]]], $data['updated']);
         self::assertSame([], $data['cleared']['categories']);
         self::assertTrue($data['removed']);
+    }
+
+    public function test_a_mutation_sets_and_clears_the_unpublish_date(): void
+    {
+        $post = $this->post('post', $this->category('some-category'));
+
+        $result = $this->execute(
+            'mutation Limit($id: ID!) {
+                set: updateBlogPost(id: $id, input: {unpublish_date: "2099-01-31 10:00:00"}) { unpublish_date }
+                kept: updateBlogPost(id: $id, input: {title: "Changed"}) { unpublish_date }
+                cleared: updateBlogPost(id: $id, input: {unpublish_date: null}) { unpublish_date }
+                refused: updateBlogPost(id: $id, input: {unpublish_date: "1999-01-31 10:00:00"}) { unpublish_date }
+            }',
+            ['id' => base64_encode('blogpost/' . $post)],
+            true
+        );
+
+        self::assertSame('2099-01-31 10:00:00', $result['data']['set']['unpublish_date']);
+        self::assertSame('2099-01-31 10:00:00', $result['data']['kept']['unpublish_date']);
+        self::assertSame([['refused']], array_column($result['errors'], 'path'));
+        self::assertSame('graphql-input', $result['errors'][0]['extensions']['category']);
+        self::assertNull($result['data']['cleared']['unpublish_date']);
     }
 
     public function test_admin_granted_only_post_access_cannot_manage_categories(): void
