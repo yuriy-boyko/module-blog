@@ -11,6 +11,7 @@ use Magento\Framework\App\RequestInterface;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\Registry;
+use Magento\Framework\Stdlib\DateTime\TimezoneInterface;
 use Magento\Framework\UrlInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\Blog\Api\AuthorRepositoryInterface;
@@ -20,8 +21,11 @@ use MageOS\Blog\Api\PostRepositoryInterface;
 use MageOS\Blog\Api\RelatedPostsProviderInterface;
 use MageOS\Blog\Api\TagRepositoryInterface;
 use MageOS\Blog\Model\Config;
+use MageOS\Blog\Model\Post\ArchiveMonths;
 use MageOS\Blog\Model\Post\PostsByAssignmentProvider;
 use MageOS\Blog\Test\Unit\Model\Url\PermalinkFixture;
+use MageOS\Blog\ViewModel\Archive\Listing as ArchiveListing;
+use MageOS\Blog\ViewModel\Archive\MonthLinks;
 use MageOS\Blog\ViewModel\Author\Detail as AuthorDetail;
 use MageOS\Blog\ViewModel\Category\Detail as CategoryDetail;
 use MageOS\Blog\ViewModel\Post\Detail as PostDetail;
@@ -29,6 +33,7 @@ use MageOS\Blog\ViewModel\Post\Listing as PostListing;
 use MageOS\Blog\ViewModel\Post\PostPresenterInterface;
 use MageOS\Blog\ViewModel\Product\RelatedPosts;
 use MageOS\Blog\ViewModel\Search\Results as SearchResults;
+use MageOS\Blog\ViewModel\Sidebar\RecentPosts;
 use MageOS\Blog\ViewModel\Tag\Detail as TagDetail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -45,6 +50,7 @@ final class PostPresenterConformanceTest extends TestCase
     private UrlInterface&Stub $urlBuilder;
     private AuthorRepositoryInterface&Stub $authorRepository;
     private Config&Stub $config;
+    private TimezoneInterface $localeDate;
 
     protected function setUp(): void
     {
@@ -55,6 +61,7 @@ final class PostPresenterConformanceTest extends TestCase
         $this->urlBuilder->method('getBaseUrl')->willReturn('https://shop.test/media/');
         $this->authorRepository = $this->createStub(AuthorRepositoryInterface::class);
         $this->config = $this->createStub(Config::class);
+        $this->localeDate = TimezoneFixture::create();
     }
 
     /**
@@ -70,6 +77,8 @@ final class PostPresenterConformanceTest extends TestCase
             'listing' => ['listing'],
             'post' => ['post'],
             'related' => ['related'],
+            'archive' => ['archive'],
+            'sidebar' => ['sidebar'],
         ];
     }
 
@@ -169,6 +178,17 @@ final class PostPresenterConformanceTest extends TestCase
         $this->config->method('isShowAuthor')->willReturn($show);
     }
 
+    #[Test]
+    #[DataProvider('viewModels')]
+    public function publish_date_follows_the_store_language_and_time_zone(string $kind): void
+    {
+        $this->localeDate = TimezoneFixture::create('it_IT', 'Europe/Rome');
+        $post = $this->createStub(PostInterface::class);
+        $post->method('getPublishDate')->willReturn('2026-12-20 23:30:00');
+
+        self::assertSame('21 dicembre 2026', $this->make($kind)->getFormattedPublishDate($post));
+    }
+
     private function make(string $kind): PostPresenterInterface
     {
         $storeManager = $this->createStub(StoreManagerInterface::class);
@@ -182,6 +202,8 @@ final class PostPresenterConformanceTest extends TestCase
                 $this->authorRepository,
                 $this->config,
                 PermalinkFixture::create(),
+                $this->localeDate,
+                $this->createStub(RequestInterface::class),
             ),
             'tag' => new TagDetail(
                 $this->createStub(Registry::class),
@@ -191,6 +213,8 @@ final class PostPresenterConformanceTest extends TestCase
                 $this->authorRepository,
                 $this->config,
                 PermalinkFixture::create(),
+                $this->localeDate,
+                $this->createStub(RequestInterface::class),
             ),
             'author' => new AuthorDetail(
                 $this->createStub(Registry::class),
@@ -200,6 +224,29 @@ final class PostPresenterConformanceTest extends TestCase
                 $this->authorRepository,
                 $this->config,
                 PermalinkFixture::create(),
+                $this->localeDate,
+                $this->createStub(RequestInterface::class),
+            ),
+            'archive' => new ArchiveListing(
+                $this->createStub(RequestInterface::class),
+                $this->createStub(ArchiveMonths::class),
+                $this->createStub(MonthLinks::class),
+                $this->createStub(PostsByAssignmentProvider::class),
+                $storeManager,
+                $this->urlBuilder,
+                $this->authorRepository,
+                $this->config,
+                PermalinkFixture::create(),
+                $this->localeDate,
+            ),
+            'sidebar' => new RecentPosts(
+                $this->createStub(PostsByAssignmentProvider::class),
+                $storeManager,
+                $this->urlBuilder,
+                $this->authorRepository,
+                $this->config,
+                PermalinkFixture::create(),
+                $this->localeDate,
             ),
             default => new SearchResults(
                 $this->createStub(RequestInterface::class),
@@ -210,6 +257,7 @@ final class PostPresenterConformanceTest extends TestCase
                 $this->urlBuilder,
                 $this->authorRepository,
                 PermalinkFixture::create(),
+                $this->localeDate,
             ),
             'listing' => new PostListing(
                 $this->createStub(PostRepositoryInterface::class),
@@ -221,6 +269,7 @@ final class PostPresenterConformanceTest extends TestCase
                 $this->authorRepository,
                 $this->createStub(SortOrderBuilder::class),
                 PermalinkFixture::create(),
+                $this->localeDate,
             ),
             'post' => new PostDetail(
                 $this->createStub(Registry::class),
@@ -232,6 +281,7 @@ final class PostPresenterConformanceTest extends TestCase
                 $this->createStub(SearchCriteriaBuilder::class),
                 $this->createStub(RelatedPostsProviderInterface::class),
                 PermalinkFixture::create(),
+                $this->localeDate,
             ),
             'related' => new RelatedPosts(
                 $this->createStub(RequestInterface::class),
@@ -242,6 +292,7 @@ final class PostPresenterConformanceTest extends TestCase
                 $this->config,
                 $this->createStub(PostsByAssignmentProvider::class),
                 PermalinkFixture::create(),
+                $this->localeDate,
             ),
         };
     }
