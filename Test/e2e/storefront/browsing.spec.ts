@@ -72,12 +72,17 @@ test('the main menu leads to a blog category', async ({ page, blog }) => {
     // Luma and Hyvä switch to the small menu at their own width, so look for what is there.
     const opener = page.locator('.nav-toggle:visible, header button[aria-label="Open menu"]:visible');
     if (await opener.count()) {
+        // Luma's closed menu is visible to Playwright, but to the left of the screen.
+        const isOpen = async () => {
+            const visible = entry.locator(':scope:visible');
+            return (await visible.count()) > 0 && ((await visible.first().boundingBox())?.x ?? -1) >= 0;
+        };
         // Luma binds its menu after the page has loaded.
         await expect(async () => {
-            if (!(await entry.locator(':scope:visible').count())) {
+            if (!(await isOpen())) {
                 await opener.first().click();
             }
-            await expect(entry.locator(':scope:visible').first()).toBeVisible({ timeout: 2_000 });
+            await expect.poll(isOpen, { timeout: 2_000 }).toBe(true);
         }).toPass();
         await entry.locator(':scope:visible').first().locator('> a, > button').first().click();
     } else {
