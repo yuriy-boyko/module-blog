@@ -3,8 +3,8 @@
 Playwright tests of the storefront on a desktop, tablet and phone screen. They make their own posts through the REST API
 and delete them at the end.
 
-The CI runs them on Luma (`.github/check-extension.json`). They select by the `mageos-blog-*` class names and not by
-text, so they run on Hyvä with `mage-os/module-blog-hyva` and in any language as well.
+The CI runs them on Luma (`.github/check-extension.json`), and the CI of `mage-os/module-blog-hyva` runs them on Hyvä.
+They select by the `mageos-blog-*` class names and not by text, so they work on both and in any language.
 
 ## Run them on your shop
 

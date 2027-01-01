@@ -29,7 +29,7 @@ bin/magento cache:clean
 
 ## Browser tests
 
-`Test/e2e/` (Playwright) runs in CI on Luma and by hand on a Hyvä shop, see `Test/e2e/README.md`. Select by `mageos-blog-*` class names, never by text or by markup only one theme has.
+`Test/e2e/` (Playwright) runs in CI on Luma, and in the CI of the Hyvä package on Hyvä, see `Test/e2e/README.md`. Select by `mageos-blog-*` class names, never by text or by markup only one theme has.
 
 ## Hyvä support lives in a companion package
 
