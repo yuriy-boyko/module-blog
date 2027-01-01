@@ -13,6 +13,7 @@ use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use MageOS\Blog\Api\AuthorRepositoryInterface;
 use MageOS\Blog\Api\Data\PostInterface;
+use MageOS\Blog\Api\Data\TagInterface;
 use MageOS\Blog\Api\RelatedPostsProviderInterface;
 use MageOS\Blog\Api\TagRepositoryInterface;
 use MageOS\Blog\Controller\Post\View as PostViewController;
@@ -95,6 +96,8 @@ class Detail implements ArgumentInterface, PostPresenterInterface
     }
 
     /**
+     * Only the tags that have a page on this store view.
+     *
      * @return array<int, array{title: string, url: string}>
      */
     public function getTags(): array
@@ -108,11 +111,13 @@ class Detail implements ArgumentInterface, PostPresenterInterface
             return [];
         }
         $criteria = $this->searchCriteriaBuilder
-            ->addFilter('tag_id', $tagIds, 'in')
+            ->addFilter(TagInterface::TAG_ID, $tagIds, 'in')
+            ->addFilter(TagInterface::IS_ACTIVE, 1)
+            ->addFilter(TagInterface::STORE_IDS, [(int) $this->storeManager->getStore()->getId(), 0], 'in')
             ->create();
         $tags = $this->tagRepository->getList($criteria)->getItems();
         $out = [];
-        /** @var \MageOS\Blog\Api\Data\TagInterface $tag */
+        /** @var TagInterface $tag */
         foreach ($tags as $tag) {
             $out[] = [
                 'title' => (string) $tag->getTitle(),
@@ -299,7 +304,7 @@ class Detail implements ArgumentInterface, PostPresenterInterface
         }
         $ogImage = trim((string) $post->getOgImage());
         if ($ogImage !== '') {
-            return $this->mediaUrl() . 'mageos_blog/' . $ogImage;
+            return $this->mediaUrl() . 'mageos_blog/' . ltrim($ogImage, '/');
         }
 
         return $this->getFeaturedImageUrl($post);
