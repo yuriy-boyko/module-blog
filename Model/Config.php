@@ -14,9 +14,15 @@ class Config
 
     public const XML_PATH_PERMALINK_ROUTE = 'mageos_blog/permalink/route';
     public const XML_PATH_PERMALINK_SEARCH = 'mageos_blog/permalink/search';
+    public const XML_PATH_PERMALINK_ARCHIVE = 'mageos_blog/permalink/archive';
     public const XML_PATH_PERMALINK_CATEGORY = 'mageos_blog/permalink/category';
     public const XML_PATH_PERMALINK_TAG = 'mageos_blog/permalink/tag';
     public const XML_PATH_PERMALINK_AUTHOR = 'mageos_blog/permalink/author';
+
+    public const XML_PATH_INDEX_TITLE = 'mageos_blog/index/title';
+    public const XML_PATH_INDEX_INTRO = 'mageos_blog/index/intro';
+    public const XML_PATH_INDEX_META_TITLE = 'mageos_blog/index/meta_title';
+    public const XML_PATH_INDEX_META_DESCRIPTION = 'mageos_blog/index/meta_description';
 
     public const XML_PATH_POSTS_PER_PAGE = 'mageos_blog/post/posts_per_page';
     public const XML_PATH_DEFAULT_ROBOTS = 'mageos_blog/post/default_robots';
@@ -57,6 +63,10 @@ class Config
     public const XML_PATH_RELATED_POSTS_LIMIT = 'mageos_blog/related_posts/limit';
     public const XML_PATH_RELATED_POSTS_TITLE = 'mageos_blog/related_posts/title';
 
+    private const XML_PATH_LOCALE = 'general/locale/code';
+
+    private const SITEMAP_FREQUENCIES = ['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never'];
+
     public function __construct(private readonly ScopeConfigInterface $scopeConfig)
     {
     }
@@ -64,6 +74,11 @@ class Config
     public function isEnabled(?int $storeId = null): bool
     {
         return $this->scopeConfig->isSetFlag(self::XML_PATH_ENABLED, ScopeInterface::SCOPE_STORE, $storeId);
+    }
+
+    public function getLocale(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_LOCALE, $storeId);
     }
 
     /**
@@ -84,6 +99,32 @@ class Config
     public function getPermalinkSegment(string $path, ?int $storeId = null): string
     {
         return trim((string) $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE, $storeId));
+    }
+
+    /**
+     * The name of the blog: heading of the blog home, breadcrumb and RSS title.
+     */
+    public function getIndexTitle(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_INDEX_TITLE, $storeId) ?: (string) __('Blog');
+    }
+
+    /**
+     * Admin-authored HTML.
+     */
+    public function getIndexIntro(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_INDEX_INTRO, $storeId);
+    }
+
+    public function getIndexMetaTitle(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_INDEX_META_TITLE, $storeId) ?: $this->getIndexTitle($storeId);
+    }
+
+    public function getIndexMetaDescription(?int $storeId = null): string
+    {
+        return $this->getText(self::XML_PATH_INDEX_META_DESCRIPTION, $storeId);
     }
 
     public function getPostsPerPage(?int $storeId = null): int
@@ -167,18 +208,28 @@ class Config
         return $this->scopeConfig->isSetFlag($path, ScopeInterface::SCOPE_STORE, $storeId);
     }
 
+    /**
+     * @return string empty when it is not set, or not a frequency of the sitemap protocol
+     */
     public function getSitemapEntityFrequency(string $entity, ?int $storeId = null): string
     {
-        $path = 'mageos_blog/sitemap/' . $entity . '/frequency';
+        $frequency = $this->getText('mageos_blog/sitemap/' . $entity . '/frequency', $storeId);
 
-        return (string) $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE, $storeId);
+        return \in_array($frequency, self::SITEMAP_FREQUENCIES, true) ? $frequency : '';
     }
 
+    /**
+     * @return string empty when it is not set, or not between 0 and 1; "0.0" for the priority 0,
+     *                so a fallback with "?:" keeps it
+     */
     public function getSitemapEntityPriority(string $entity, ?int $storeId = null): string
     {
-        $path = 'mageos_blog/sitemap/' . $entity . '/priority';
+        $priority = $this->getText('mageos_blog/sitemap/' . $entity . '/priority', $storeId);
+        if (!is_numeric($priority) || (float) $priority < 0 || (float) $priority > 1) {
+            return '';
+        }
 
-        return (string) $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE, $storeId);
+        return (float) $priority === 0.0 ? '0.0' : $priority;
     }
 
     /**
@@ -195,7 +246,7 @@ class Config
             return [];
         }
 
-        return array_values(array_filter(array_map('trim', explode(',', $raw))));
+        return array_values(array_unique(array_filter(array_map('trim', explode(',', $raw)))));
     }
 
     public function isRssEnabled(?int $storeId = null): bool
@@ -241,5 +292,10 @@ class Config
             ScopeInterface::SCOPE_STORE,
             $storeId
         );
+    }
+
+    private function getText(string $path, ?int $storeId): string
+    {
+        return trim((string) $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE, $storeId));
     }
 }
