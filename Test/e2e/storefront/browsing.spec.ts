@@ -63,3 +63,51 @@ test('a cached post shows the new name of its author', async ({ page, blog, base
 
     await expect(author).toHaveText(name);
 });
+
+test('the main menu leads to a blog category', async ({ page, blog }) => {
+    await page.goto('');
+    const category = page.locator(`nav a[href$="/blog/category/${blog.categoryKey}"]:visible`);
+    const entry = page.locator('nav li', { has: page.locator(`a[href$="/blog/category/${blog.categoryKey}"]`) });
+
+    // Luma and Hyvä switch to the small menu at their own width, so look for what is there.
+    const opener = page.locator('.nav-toggle:visible, header button[aria-label="Open menu"]:visible');
+    if (await opener.count()) {
+        // Luma binds its menu after the page has loaded.
+        await expect(async () => {
+            if (!(await entry.locator(':scope:visible').count())) {
+                await opener.first().click();
+            }
+            await expect(entry.locator(':scope:visible').first()).toBeVisible({ timeout: 2_000 });
+        }).toPass();
+        await entry.locator(':scope:visible').first().locator('> a, > button').first().click();
+    } else {
+        await expect(async () => {
+            await page.mouse.move(0, 0);
+            await entry.locator(':scope:visible').first().hover();
+            await expect(category.first()).toBeVisible({ timeout: 2_000 });
+        }).toPass();
+    }
+    await category.first().click();
+
+    await expect(page).toHaveURL(new RegExp(`/${blog.categoryKey}$`));
+    await expect(page.locator(card).first()).toBeVisible();
+});
+
+test('a cached page shows the new name of a category in the main menu', async ({ page, blog, baseURL }, testInfo) => {
+    const entry = page.locator(`nav a[href$="/blog/category/${blog.categoryKey}"]`).first();
+    await page.goto('');
+    await expect(entry).toBeAttached();
+    // This page gets the menu from the block cache, and has to notice the change too.
+    await page.goto(`blog/${blog.plainPostKey}`);
+    await expect(entry).toBeAttached();
+
+    const title = `Renamed ${testInfo.project.name} ${Date.now()}`;
+    const api = await BlogApi.login(baseURL as string);
+    await api.update('categories', blog.categoryId, 'category', { title });
+    await api.dispose();
+
+    for (const path of ['', `blog/${blog.plainPostKey}`]) {
+        await page.goto(path);
+        await expect(entry).toHaveText(title);
+    }
+});

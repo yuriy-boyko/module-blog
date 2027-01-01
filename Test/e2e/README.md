@@ -8,7 +8,7 @@ They select by the `mageos-blog-*` class names and not by text, so they work on 
 
 ## Run them on your shop
 
-The shop needs the blog enabled, the sidebar on, the default URL segments and an admin who can sign in without a second
+The shop needs the blog enabled and shown in the main menu, the sidebar on, the default URL segments and an admin who can sign in without a second
 factor. Use a development shop.
 
 ```bash

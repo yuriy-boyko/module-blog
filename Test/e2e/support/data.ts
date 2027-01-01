@@ -4,6 +4,7 @@ import { BlogApi } from './api';
 /** What the tests need to know about the posts made for this run. */
 export interface BlogData {
     author: { id: number; slug: string };
+    categoryId: number;
     categoryKey: string;
     tagKey: string;
     /** Found by the search page, and only on posts of this run. */
@@ -55,6 +56,7 @@ export async function createBlogData(api: BlogApi): Promise<{ data: BlogData; re
             url_key: `${run}-category`,
             is_active: true,
             include_in_sidebar: true,
+            include_in_menu: true,
             store_ids: [0],
         });
         const tagId = await make('tags', 'tag', 'tag_id', {
@@ -107,6 +109,7 @@ export async function createBlogData(api: BlogApi): Promise<{ data: BlogData; re
         return {
             data: {
                 author: { id: authorId, slug: `${run}-author` },
+                categoryId,
                 categoryKey: `${run}-category`,
                 tagKey: `${run}-tag`,
                 searchWord: run,

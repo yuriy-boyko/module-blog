@@ -22,6 +22,7 @@ bin/magento cache:clean
 - **ViewModels that render post cards** implement `PostPresenterInterface` through `PostPresenterTrait`; listings with pages implement `PaginationInterface`. `Test/Unit/ViewModel/PostPresenterConformanceTest` covers them all.
 - **SEO head values** (description, keywords, robots, canonical) are set by the controllers through `Model/Seo/PageHead`. Open Graph, Twitter and JSON-LD come from `ViewModel/Post/Detail`.
 - **Cache tags:** every block that renders blog content implements `IdentityInterface`. Scheduled publishing (`Cron/PublishScheduledPosts`, every minute) saves the post, and those tags are what refresh the cached pages.
+- **The main menu** is built by `Model/Menu/BlogMenu` for Luma (plugin on `Topmenu`) and for the Hyvä package. It is on every page, so it has its own cache tag, and `Model/CategoryRepository` clears it only for a category that is or was in the menu.
 - **`update_time` columns update themselves.** A direct SQL update that is not an edit, such as the view counter, must set `update_time` to itself, or sitemap and JSON-LD report a false modification date.
 - **`publish_date` is stored in UTC** and shown in the store's language and time zone.
 - **GraphQL:** resolvers are in `Model/Resolver/`. The URL resolver data providers in `etc/graphql/di.xml` must be added next to the core ones, never replace them.
@@ -35,10 +36,6 @@ bin/magento cache:clean
 ## Hyvä support lives in a companion package
 
 `mage-os/module-blog-hyva` ([mage-os-lab/module-blog-hyva](https://github.com/mage-os-lab/module-blog-hyva)) overrides the templates through Hyvä's compat-module fallback, which matches them by path: renaming or moving a template here silently drops its override. Class names in `view/frontend/web/css/` have a rule of the same name there.
-
-## Known gaps
-
-The categories' "include in menu" flag is saved but nothing reads it on the storefront yet.
 
 ## Conventions
 
